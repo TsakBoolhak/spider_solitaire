@@ -1,0 +1,56 @@
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtSvgWidgets import QSvgWidget
+
+from spider import Card
+from ui.card_assets import CardAssets
+
+
+class CardWidget(QSvgWidget):
+    CARD_WIDTH = 90
+    CARD_HEIGHT = 130
+
+    drag_started = Signal(object, object)
+    drag_moved = Signal(object, object)
+    drag_finished = Signal(object, object)
+
+    def __init__(self, card: Card, assets: CardAssets):
+        super().__init__()
+
+        self.card = card
+        self.assets = assets
+
+        self.setFixedSize(self.CARD_WIDTH, self.CARD_HEIGHT)
+
+        self.refresh()
+
+    def refresh(self) -> None:
+        if self.card.shown:
+            path = self.assets.get_front_path(self.card)
+        else:
+            path = self.assets.get_back_path()
+
+        self.load(str(path))
+    
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_started.emit(self, event.globalPosition().toPoint())
+            event.accept()
+            return
+
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if event.buttons() & Qt.MouseButton.LeftButton:
+            self.drag_moved.emit(self, event.globalPosition().toPoint())
+            event.accept()
+            return
+
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_finished.emit(self, event.globalPosition().toPoint())
+            event.accept()
+            return
+
+        super().mouseReleaseEvent(event)

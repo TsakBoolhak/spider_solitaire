@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*__pycache__/
+
+# Environnement virtuel
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Tests
+.pytest_cache/
+.coverage
