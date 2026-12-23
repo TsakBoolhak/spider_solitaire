@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QPoint
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import (
     QWidget,
@@ -150,11 +150,22 @@ class Board(QWidget):
     def get_column_at(self, global_pos):
         board_pos = self.mapFromGlobal(global_pos)
 
-        for column_index, column_widget in enumerate(self.column_widgets):
-            if column_widget.geometry().contains(board_pos):
-                return column_index
+        closest_column = None
+        smallest_distance = float("inf")
 
-        return None
+        for column_index, column_widget in enumerate(self.column_widgets):
+            card_center = column_widget.mapTo(
+                self,
+                QPoint(CardWidget.CARD_WIDTH // 2, 0)
+            )
+
+            distance = abs(board_pos.x() - card_center.x())
+
+            if distance < smallest_distance:
+                smallest_distance = distance
+                closest_column = column_index
+
+        return closest_column
 
     def refresh(self):
         # Collect all cards currently present on the board
@@ -334,7 +345,11 @@ class Board(QWidget):
         if card_widget is not self.drag_source_widget:
             return
 
-        destination = self.get_column_at(global_pos)
+        preview_center = self.drag_preview.mapToGlobal(
+            QPoint(self.drag_preview.width() // 2, 0)
+        )
+
+        destination = self.get_column_at(preview_center)
 
         from_column = self.drag_from_column
         from_card = self.drag_from_card
