@@ -1,11 +1,12 @@
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtSvgWidgets import QSvgWidget
+from PySide6.QtWidgets import QWidget
+from PySide6.QtGui import QPainter
 
 from spider import Card
 from ui.card_assets import CardAssets
 
 
-class CardWidget(QSvgWidget):
+class CardWidget(QWidget):
     CARD_WIDTH = 90
     CARD_HEIGHT = 130
 
@@ -29,8 +30,13 @@ class CardWidget(QSvgWidget):
         else:
             path = self.assets.get_back_path()
 
-        self.load(str(path))
-    
+        self.renderer = self.assets.get_renderer(path)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        self.renderer.render(painter)
+
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self.drag_started.emit(self, event.globalPosition().toPoint())

@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from PySide6.QtSvg import QSvgRenderer
+
 from spider import Card, Rank, Suit
 
 
@@ -34,6 +36,7 @@ class CardAssets:
             / "cards"
             / preset
         )
+        self._renderer_cache: dict[Path, QSvgRenderer] = {}
     
     def get_front_path(self, card: Card) -> Path:
         return self.get_card_path(card.rank, card.suit)
@@ -56,3 +59,16 @@ class CardAssets:
             raise FileNotFoundError(f"Card back asset not found: {path}")
         
         return path
+
+    def get_renderer(self, path: Path) -> QSvgRenderer:
+        path = path.resolve()
+
+        if path not in self._renderer_cache:
+            renderer = QSvgRenderer(str(path))
+
+            if not renderer.isValid():
+                raise ValueError(f"Invalid SVG asset: {path}")
+
+            self._renderer_cache[path] = renderer
+
+        return self._renderer_cache[path]

@@ -207,24 +207,6 @@ class Board(QWidget):
             stock_widget.clicked.connect(self.on_stock_clicked)
             stock_widget.move(x, 0)
             stock_widget.show()
-        # while self.stock_layout.count():
-        #     item = self.stock_layout.takeAt(0)
-        #     widget = item.widget()
-        #     if widget is not None:
-        #         widget.hide()
-        #         widget.deleteLater()
-
-        # remaining_deals = len(self.spider_game.deck.cards) // 10
-
-        # for _ in range(remaining_deals):
-        #     stock_widget = StockWidget()
-        #     stock_widget.setFixedSize(
-        #         CardWidget.CARD_WIDTH,
-        #         CardWidget.CARD_HEIGHT,
-        #     )
-        #     stock_widget.load(str(self.assets.get_back_path()))
-        #     stock_widget.clicked.connect(self.on_stock_clicked)
-        #     self.stock_layout.addWidget(stock_widget)
 
         # Refresh game information
         self.score_label.setText(f"Score: {self.spider_game.get_score()}")
