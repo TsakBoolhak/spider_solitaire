@@ -250,7 +250,14 @@ class Board(QWidget):
 
         if position is None:
             return
+
         column_index, card_index = position
+
+        column = self.spider_game.columns[column_index].cards
+
+        if not Spider.is_selectable(column, card_index):
+            return
+
         if card_index == 0:
             column_widget = self.column_widgets[column_index]
             if column_widget.empty_slot is None:
@@ -259,10 +266,8 @@ class Board(QWidget):
 
         self.drag_from_column = column_index
         self.drag_from_card = card_index
-        column = self.spider_game.columns[column_index].cards
+        
 
-        if not Spider.is_selectable(column, card_index):
-            return
 
         # Retrieve the selected sequence
         selected_cards = column[card_index:]
