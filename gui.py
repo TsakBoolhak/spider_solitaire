@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
 )
-from PySide6.QtGui import QAction, QActionGroup, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QFont
 
 from spider import Spider, Difficulty
 from ui.board import Board
@@ -36,6 +36,7 @@ class MainWindow(QMainWindow):
 
     def create_menu_bar(self):
         menu_bar = self.menuBar()
+        menu_bar.setMinimumHeight(30)
 
         # Game
         game_menu = menu_bar.addMenu("Game")
@@ -178,6 +179,11 @@ class MainWindow(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
+
+    font = app.font()
+    font.setPointSize(12)
+    app.setFont(font)
+
     window = MainWindow()
     window.show()
 

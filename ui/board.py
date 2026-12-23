@@ -96,6 +96,10 @@ class Board(QWidget):
 
         info_widget = QWidget()
         info_widget.setLayout(info_layout)
+        info_widget.setMinimumSize(300, 150)
+
+        info_layout.setContentsMargins(15, 10, 15, 10)
+        info_layout.setSpacing(8)
         info_widget.setStyleSheet("""
             background-color: #008000;
             color: white;
