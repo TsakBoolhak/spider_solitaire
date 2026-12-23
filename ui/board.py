@@ -32,6 +32,7 @@ class Board(QWidget):
         self.spider_game = spider_game
         self.assets = assets
         self.column_widgets = []
+        self.card_widgets = {}
 
         self.drag_preview = None
         self.drag_source_widget = None
@@ -51,7 +52,7 @@ class Board(QWidget):
 
 
         for column_index, column in enumerate(spider_game.columns):
-            column_widget = ColumnWidget(column.cards, assets)
+            column_widget = ColumnWidget(assets)
 
             for card_widget in column_widget.card_widgets:
                 card_widget.drag_started.connect(self.on_drag_started)
@@ -120,6 +121,24 @@ class Board(QWidget):
 
         self.refresh()
 
+    def get_or_create_card_widget(self, card):
+        if card not in self.card_widgets:
+            card_widget = CardWidget(card, self.assets)
+
+            card_widget.drag_started.connect(self.on_drag_started)
+            card_widget.drag_moved.connect(self.on_drag_moved)
+            card_widget.drag_finished.connect(self.on_drag_finished)
+
+            self.card_widgets[card] = card_widget
+
+        else:
+            card_widget = self.card_widgets[card]
+
+            if card_widget.displayed_shown != card.shown:
+                card_widget.refresh()
+
+        return card_widget
+
     def get_card_position(self, card_widget):
         for column_index, column_widget in enumerate(self.column_widgets):
             for card_index, widget in enumerate(column_widget.card_widgets):
@@ -138,16 +157,33 @@ class Board(QWidget):
         return None
 
     def refresh(self):
+        # Collect all cards currently present on the board
+        current_cards = [
+            card
+            for column in self.spider_game.columns
+            for card in column.cards
+        ]
+
+        current_cards_set = set(current_cards)
+
+        # Remove widgets belonging to cards no longer on the board
+        for card in list(self.card_widgets):
+            if card not in current_cards_set:
+                widget = self.card_widgets.pop(card)
+                widget.hide()
+                widget.deleteLater()
+
+        # Update each column using existing widgets
         for column_widget, column in zip(
             self.column_widgets,
-            self.spider_game.columns,
+            self.spider_game.columns
         ):
-            column_widget.set_cards(column.cards)
+            widgets = [
+                self.get_or_create_card_widget(card)
+                for card in column.cards
+            ]
 
-            for card_widget in column_widget.card_widgets:
-                card_widget.drag_started.connect(self.on_drag_started)
-                card_widget.drag_moved.connect(self.on_drag_moved)
-                card_widget.drag_finished.connect(self.on_drag_finished)
+            column_widget.set_card_widgets(column.cards, widgets)
 
         # Refresh completed suits
         for widget in self.completed_widget.findChildren(QSvgWidget):
@@ -156,21 +192,17 @@ class Board(QWidget):
 
         completed_suits = self.spider_game.completed_suits
         offsets = HorizontalStack.get_card_offsets(len(completed_suits))
+
         if offsets:
             width = offsets[-1] + CardWidget.CARD_WIDTH
         else:
             width = 0
-        
-        self.completed_widget.setFixedSize(
-            width,
-            CardWidget.CARD_HEIGHT,
-        )
+
+        self.completed_widget.setFixedSize(width, CardWidget.CARD_HEIGHT)
+
         for suit, x in zip(completed_suits, offsets):
             king_widget = QSvgWidget(self.completed_widget)
-            king_widget.setFixedSize(
-                CardWidget.CARD_WIDTH,
-                CardWidget.CARD_HEIGHT,
-            )
+            king_widget.setFixedSize(CardWidget.CARD_WIDTH, CardWidget.CARD_HEIGHT)
             king_widget.load(str(self.assets.get_card_path(Rank.KING, suit)))
             king_widget.move(x, 0)
             king_widget.show()
@@ -181,28 +213,18 @@ class Board(QWidget):
             widget.deleteLater()
 
         remaining_deals = len(self.spider_game.deck.cards) // 10
-
-        offsets = HorizontalStack.get_card_offsets(
-            remaining_deals,
-            reverse=True,
-        )
+        offsets = HorizontalStack.get_card_offsets(remaining_deals, reverse=True)
 
         if offsets:
             width = offsets[0] + CardWidget.CARD_WIDTH
         else:
             width = 0
 
-        self.stock_widget.setFixedSize(
-            width,
-            CardWidget.CARD_HEIGHT,
-        )
+        self.stock_widget.setFixedSize(width, CardWidget.CARD_HEIGHT)
 
         for x in offsets:
             stock_widget = StockWidget(self.stock_widget)
-            stock_widget.setFixedSize(
-                CardWidget.CARD_WIDTH,
-                CardWidget.CARD_HEIGHT,
-            )
+            stock_widget.setFixedSize(CardWidget.CARD_WIDTH, CardWidget.CARD_HEIGHT)
             stock_widget.load(str(self.assets.get_back_path()))
             stock_widget.clicked.connect(self.on_stock_clicked)
             stock_widget.move(x, 0)
@@ -294,9 +316,9 @@ class Board(QWidget):
             self.drag_preview.deleteLater()
             self.drag_preview = None
 
+        for widget in self.dragged_widgets:
+            widget.setGraphicsEffect(None)
         if restore_originals:
-            for widget in self.dragged_widgets:
-                widget.setGraphicsEffect(None)
 
             if self.drag_from_column is not None:
                 column_widget = self.column_widgets[self.drag_from_column]

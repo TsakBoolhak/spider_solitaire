@@ -18,6 +18,7 @@ class CardWidget(QWidget):
         super().__init__()
 
         self.card = card
+        self.displayed_shown = None
         self.assets = assets
 
         self.setFixedSize(self.CARD_WIDTH, self.CARD_HEIGHT)
@@ -31,6 +32,7 @@ class CardWidget(QWidget):
             path = self.assets.get_back_path()
 
         self.renderer = self.assets.get_renderer(path)
+        self.displayed_shown = self.card.shown
         self.update()
 
     def paintEvent(self, event):

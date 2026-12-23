@@ -11,17 +11,19 @@ class ColumnWidget(QWidget):
     HIDDEN_CARD_OFFSET = 12
     SHOWN_CARD_OFFSET = 25
 
-    def __init__(self, cards: list[Card], assets: CardAssets):
+    def __init__(self, assets: CardAssets):
         super().__init__()
 
         self.assets = assets
+        self.cards = []
         self.card_widgets = []
         self.empty_slot = None
 
-        self.set_cards(cards)
+        self.set_card_widgets([], [])
 
-    def set_cards(self, cards: list[Card]):
+    def set_card_widgets(self, cards: list[Card], widgets: list[CardWidget]):
         self.cards = cards
+        self.card_widgets = widgets
 
         if not cards:
             if self.empty_slot is None:
@@ -34,21 +36,14 @@ class ColumnWidget(QWidget):
                 self.empty_slot.deleteLater()
                 self.empty_slot = None
 
-        for widget in self.card_widgets:
-            widget.hide()
-            widget.deleteLater()
-
-        self.card_widgets.clear()
-
         offsets = self.get_card_offsets(cards)
 
-        for card, y in zip(cards, offsets):
-            card_widget = CardWidget(card, self.assets)
-            card_widget.setParent(self)
-            card_widget.move(0, y)
-            card_widget.show()
+        for widget, y in zip(widgets, offsets):
+            if widget.parent() is not self:
+                widget.setParent(self)
 
-            self.card_widgets.append(card_widget)
+            widget.move(0, y)
+            widget.show()
 
         self.updateGeometry()
 
